@@ -1,0 +1,27 @@
+Propuesta de Implementación: Interfaz Avanzada de Registro de Tiempos
+----------------------------------------------------------------------
+
+1. Resumen Ejecutivo
+La presente propuesta plantea la sustitución de los formularios nativos de Zoho Creator por una interfaz web a la medida (Custom App) desarrollada con tecnologías modernas (React) para la gestión y visualización de registros de tiempos (horas facturables). El objetivo principal es reducir drásticamente la fricción operativa, eliminar la latencia y ofrecer una experiencia de usuario (UX) ágil, dinámica y superior.
+
+2. Limitaciones del Enfoque Actual (Zoho Creator Nativo)
+- Fricción y Latencia: Los formularios nativos presentan tiempos de carga y flujos rígidos que hacen lento y tedioso el registro continuo de actividades diarias.
+- Rendimiento en Catálogos Masivos: La búsqueda y selección en campos desplegables (lookups) con miles de registros (como el catálogo de Cuentas/Clientes) suele presentar retrasos o congelamientos en la interfaz nativa.
+- Visualización Restringida: Las vistas calendario estándar no permiten una interacción fluida, responsiva y personalizada que le dé al usuario (abogados/consultores) un control visual claro y detallado de su carga de trabajo mensual, semanal y diaria.
+
+3. Descripción Técnica de la Solución (Advanced Times Calendar)
+Se ha desarrollado una aplicación web orientada exclusivamente a maximizar la eficiencia en la carga y revisión de horas.
+
+Principales Características:
+- Arquitectura SPA (Single Page Application): La interfaz no requiere recargas completas de página. La navegación entre los diferentes días, semanas o meses y la aplicación de filtros ocurre de manera instantánea (en milisegundos).
+- Motor de Calendario Dinámico y Escalable: Cuadrícula visual optimizada que aprovecha al máximo el espacio de pantalla, con menús flotantes (popovers) para días con gran volumen de registros y código de colores para identificar estatus (ej. horas facturadas).
+- Búsqueda Ultrarrápida con Caché Local: Para solucionar el problema de los catálogos masivos, se construyó un buscador de Cuentas personalizado. Éste descarga el volumen de datos de la API, lo almacena en la memoria caché del navegador (con una vigencia controlada) y filtra los resultados localmente. Esto permite búsquedas instantáneas entre miles de registros sin peticiones lentas al servidor, mostrando los resultados en tiempo real mientras el usuario escribe.
+- Desacoplamiento Tecnológico: La interfaz gráfica se comunica directamente de forma segura con los servicios backend (Zoho Catalyst/Creator APIs), separando la capa visual de la lógica de negocio subyacente.
+
+4. Beneficios Clave para el Negocio
+- Reducción del "Overhead" Administrativo: Una herramienta que responde instantáneamente disminuye el tiempo que los colaboradores invierten en tareas administrativas (registro de horas).
+- Mayor Adopción y Precisión: Una experiencia de usuario agradable y sin bloqueos reduce la resistencia del equipo para llevar sus registros al día, mejorando la puntualidad y exactitud de la facturación.
+- Experiencia "Premium": Modernización completa de la estética y usabilidad, alineando la herramienta interna con los estándares visuales de las mejores aplicaciones empresariales modernas.
+
+5. Conclusión
+El paso de formularios nativos a esta interfaz personalizada representa una maduración tecnológica importante para el sistema. Al eliminar las barreras de velocidad y usabilidad propias de un entorno de desarrollo de bajo código (low-code), entregamos a los usuarios una herramienta robusta, extremadamente rápida y diseñada específicamente para su flujo de trabajo diario.
