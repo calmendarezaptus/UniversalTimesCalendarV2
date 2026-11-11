@@ -1,3 +1,4 @@
+import { API_BASE } from '../lib/api'
 import { useState, useEffect, useCallback } from 'react'
 
 export interface Cliente {
@@ -44,7 +45,7 @@ export function useClientes(orgId: string | null) {
     setError(null)
     
     try {
-      const response = await fetch(`https://timeentryforaptusfinancials-730085095.development.catalystserverless.com/server/time_entry_services/${orgId}/clientes`)
+      const response = await fetch(`${API_BASE}/${encodeURIComponent(orgId)}/clientes`)
       
       if (!response.ok) {
         throw new Error('Error al obtener el catálogo de clientes')

@@ -1,3 +1,4 @@
+import { API_BASE } from '../lib/api'
 import { useState, useEffect, useCallback } from 'react'
 
 export interface Proyecto {
@@ -52,7 +53,7 @@ export function useProyectos(orgId: string | null) {
     setError(null)
     
     try {
-      const response = await fetch(`https://timeentryforaptusfinancials-730085095.development.catalystserverless.com/server/time_entry_services/${orgId}/proyectos`)
+      const response = await fetch(`${API_BASE}/${encodeURIComponent(orgId)}/proyectos`)
       
       if (!response.ok) {
         throw new Error('Error al obtener el catálogo de proyectos')

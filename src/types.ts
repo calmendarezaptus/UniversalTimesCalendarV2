@@ -26,6 +26,13 @@ export interface TimeEntry {
   importe: number;
 }
 
+// Mismo candado que la API (409): facturado o dentro de una Prebill.
+export function timeLockReason(evt: Pick<TimeEntry, 'facturado' | 'prebill_id' | 'status'>): string | null {
+  if (evt.facturado === 1 || evt.status === 'facturado') return 'Este tiempo ya está facturado y no puede modificarse ni eliminarse.'
+  if (evt.prebill_id != null || evt.status === 'en_prebill') return `Este tiempo está en la Prebill #${evt.prebill_id}. Quítalo de la Prebill antes de modificarlo o eliminarlo.`
+  return null
+}
+
 export function isTimeEntryFacturado(evt?: Partial<TimeEntry> | null): boolean {
   if (!evt) return false
   const statusStr = evt.status?.toString().trim().toLowerCase()

@@ -8,11 +8,12 @@ import { EventDetailsPanel } from './components/EventDetailsPanel'
 import { Modal } from './components/ui/Modal'
 import { SettingsModal } from './components/SettingsModal'
 import type { TimeEntry } from './types'
-import { isTimeEntryFacturado } from './types'
+import { timeLockReason } from './types'
 import type { Cliente } from './hooks/useClientes'
 import type { Proyecto } from './hooks/useProyectos'
 import type { Abogado } from './hooks/useAbogados'
 import { useAbogados } from './hooks/useAbogados'
+import { deleteTiempo, entryUrl, fetchTiempos } from './lib/api'
 
 type ViewType = 'month' | 'week' | 'day'
 type DisplayMode = 'list' | 'calendar'
@@ -153,7 +154,7 @@ function App() {
       const parsed = new Date(saved)
       if (!isNaN(parsed.getTime())) return parsed
     }
-    return new Date(2026, 8, 1) // Sep 2026 default for this demo
+    return new Date()
   })
 
   const [view, setView] = useState<ViewType>(() => {
@@ -218,12 +219,7 @@ function App() {
     const fetchData = async () => {
       setIsLoading(true)
       try {
-        const response = await fetch(`https://timeentryforaptusfinancials-730085095.development.catalystserverless.com/server/time_entry_services/${id}/tiempos`)
-        if (!response.ok) {
-          throw new Error('Error en la respuesta del servidor')
-        }
-        const data = await response.json()
-        setEvents(data)
+        setEvents(await fetchTiempos(id))
       } catch (error) {
         console.error('Error fetching data:', error)
         setModalTitle('Error al cargar datos')
@@ -262,72 +258,45 @@ function App() {
     setCurrentDate(new Date())
   }
 
+  const currentOrg = () => orgId || new URLSearchParams(window.location.search).get('organization_id') || ''
+
   const handleAddTime = () => {
-    const currentOrgId = orgId || new URLSearchParams(window.location.search).get('organization_id') || '636939444'
-
-    const originUrl = `https://universal-timeentry-calendar.onslate.com/?organization_id=${encodeURIComponent(currentOrgId)}`
-    const targetUrl = `https://universal-aptus-timeentry.onslate.com/?organization_id=${encodeURIComponent(currentOrgId)}&origin=${encodeURIComponent(originUrl)}&_t=${Date.now()}`
-
-    console.log('REDIRECT_TO:', targetUrl)
-
-    window.location.href = targetUrl
+    const org = currentOrg()
+    if (org) window.location.href = entryUrl(org)
   }
 
   const handleEditEvent = (event: TimeEntry) => {
-    const currentOrgId = orgId || new URLSearchParams(window.location.search).get('organization_id') || '636939444'
-    const zohoId = event.zoho_id
-
-    if (!zohoId) {
-      setModalTitle('Registro no sincronizado')
-      setModalMessage('El registro seleccionado no tiene un ID de Zoho Books asignado (zoho_id).')
-      setModalType('error')
-      setIsModalOpen(true)
+    const org = currentOrg()
+    if (!org) return
+    const locked = timeLockReason(event)
+    if (locked) {
+      setModalTitle('Tiempo no editable'); setModalMessage(locked); setModalType('warning'); setIsModalOpen(true)
       return
     }
-
-    const originUrl = `https://universal-timeentry-calendar.onslate.com/?organization_id=${encodeURIComponent(currentOrgId)}`
-    const targetUrl = `https://universal-aptus-timeentry.onslate.com/?organization_id=${encodeURIComponent(currentOrgId)}&time_entry_id=${encodeURIComponent(String(zohoId))}&origin=${encodeURIComponent(originUrl)}&_t=${Date.now()}`
-
-    window.location.href = targetUrl
+    window.location.href = entryUrl(org, event.id)
   }
 
   const handleDeleteEvent = async (event: TimeEntry) => {
-    if (isTimeEntryFacturado(event)) {
-      setModalTitle('Tiempo ya Facturado')
-      setModalMessage('Este registro de tiempo ya está relacionado a una factura y no puede ser eliminado.')
-      setModalType('warning')
-      setIsModalOpen(true)
+    const org = currentOrg()
+    if (!org) return
+    const locked = timeLockReason(event)
+    if (locked) {
+      setModalTitle('Tiempo no eliminable'); setModalMessage(locked); setModalType('warning'); setIsModalOpen(true)
       return
     }
-
-    const confirmDelete = window.confirm(`¿Estás seguro de que deseas eliminar este registro de tiempo?${event.descripcion ? `\n\n"${event.descripcion}"` : ''}`)
+    const confirmDelete = window.confirm(`¿Estás seguro de que deseas eliminar este registro de tiempo? También se eliminará de Books.${event.descripcion ? `\n\n"${event.descripcion}"` : ''}`)
     if (!confirmDelete) return
-
-    const currentOrgId = orgId || new URLSearchParams(window.location.search).get('organization_id') || '636939444'
-    const timeEntryId = event.zoho_id || event.id
-
     setIsLoading(true)
-    try {
-      const response = await fetch(`https://timeentryforaptusfinancials-730085095.development.catalystserverless.com/server/time_entry_services/${currentOrgId}/tiempos/${timeEntryId}`, {
-        method: 'DELETE'
-      })
-
-      if (!response.ok && response.status !== 404) {
-        throw new Error(`Error ${response.status}: ${response.statusText}`)
-      }
-
-      setEvents(prev => prev.filter(e => e.id !== event.id))
-      if (selectedEvent?.id === event.id) {
-        setSelectedEvent(null)
-      }
-    } catch (err: any) {
-      console.error('Error al eliminar tiempo:', err)
-      setModalTitle('Error al eliminar')
-      setModalMessage(err.message || 'No se pudo eliminar el registro en el servidor.')
-      setModalType('error')
-      setIsModalOpen(true)
-    } finally {
-      setIsLoading(false)
+    const result = await deleteTiempo(org, event.id)
+    setIsLoading(false)
+    if (!result.ok) {
+      setModalTitle('Error al eliminar'); setModalMessage(result.message); setModalType('error'); setIsModalOpen(true)
+      return
+    }
+    setEvents(prev => prev.filter(e => e.id !== event.id))
+    if (selectedEvent?.id === event.id) setSelectedEvent(null)
+    if (result.alreadyGone) {
+      setModalTitle('Tiempo ya eliminado'); setModalMessage('El tiempo ya no existía en Aptus; se quitó del listado.'); setModalType('info'); setIsModalOpen(true)
     }
   }
 
