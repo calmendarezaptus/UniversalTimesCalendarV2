@@ -1,4 +1,10 @@
 import type { TimeEntry } from '../types'
+// Dirección de otra pantalla de Aptus: en onslate, https://<nombre>.onslate.com/ (igual que siempre); con
+// VITE_PANTALLAS_BASE (p. ej. https://aptuslegal.app/aptus) apunta a <base>/<nombre>/, que sí se puede incrustar en Books y Creator.
+const pantalla = (nombre: string) => {
+  const base = ((import.meta.env ? import.meta.env.VITE_PANTALLAS_BASE as string | undefined : '') || '').replace(/\/+$/, '')
+  return base ? `${base}/${nombre}/` : `https://${nombre}.onslate.com/`
+}
 
 // Función del proyecto Tiempos (TimeEntryForAptusFinancials): time_entry_services.
 // Desarrollo usa el proxy de Vite (mismo origen); VITE_API_BASE_URL la reemplaza si se define.
@@ -8,7 +14,7 @@ export const API_BASE = import.meta.env.DEV
   : (import.meta.env.VITE_API_BASE_URL || FALLBACK_API).replace(/\/$/, '')
 
 // Slate de captura de tiempos (Agregar / Editar).
-export const ENTRY_URL = import.meta.env.VITE_TIME_ENTRY_URL || 'https://universal-aptus-timeentry.onslate.com/'
+export const ENTRY_URL = import.meta.env.VITE_TIME_ENTRY_URL || pantalla('universal-aptus-timeentry')
 
 // La captura edita por el ID local del tiempo en Aptus (antes usaba el ID del time entry de Books).
 export function entryUrl(orgId: string, tiempoId?: number | null): string {
