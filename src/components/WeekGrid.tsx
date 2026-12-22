@@ -3,6 +3,7 @@ import type { TimeEntry } from '../types'
 import { isTimeEntryFacturado } from '../types'
 import { FileCheck } from 'lucide-react'
 import { EventContextMenu, calculateContextMenuPosition, initialContextMenuState, type ContextMenuState } from './EventContextMenu'
+import { monedaBase } from '../lib/monedas'
 
 interface WeekGridProps {
   events: TimeEntry[]
@@ -33,7 +34,7 @@ export function WeekGrid({ events, currentDate, onEventClick, onEdit, onDelete }
     const c = currency.toUpperCase()
     if (c === 'USD') return isHours ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-emerald-50 text-emerald-600 border-emerald-100'
     if (c === 'EUR') return isHours ? 'bg-violet-100 text-violet-700 border-violet-200' : 'bg-violet-50 text-violet-600 border-violet-100'
-    if (c === 'MXN') return isHours ? 'bg-brand-100 text-brand-700 border-brand-200' : 'bg-brand-50 text-brand-600 border-brand-100'
+    if (c === monedaBase()) return isHours ? 'bg-brand-100 text-brand-700 border-brand-200' : 'bg-brand-50 text-brand-600 border-brand-100'
     return isHours ? 'bg-amber-100 text-amber-700 border-amber-200' : 'bg-amber-50 text-amber-600 border-amber-100'
   }
 
@@ -66,7 +67,7 @@ export function WeekGrid({ events, currentDate, onEventClick, onEdit, onDelete }
         )
       })
       const dayTotalsByCurrency = dayEvents.reduce((acc, evt) => {
-        const currency = evt.moneda || 'MXN'
+        const currency = evt.moneda || monedaBase()
         if (!acc[currency]) acc[currency] = { horas: 0, importe: 0 }
         acc[currency].horas += (evt.horas || 0)
         acc[currency].importe += (evt.importe || 0)
@@ -87,7 +88,7 @@ export function WeekGrid({ events, currentDate, onEventClick, onEdit, onDelete }
 
   const weekTotalsByCurrency = useMemo(() => {
     return weekEvents.reduce((acc, evt) => {
-      const currency = evt.moneda || 'MXN'
+      const currency = evt.moneda || monedaBase()
       if (!acc[currency]) acc[currency] = { horas: 0, importe: 0 }
       acc[currency].horas += (evt.horas || 0)
       acc[currency].importe += (evt.importe || 0)

@@ -3,6 +3,7 @@ import { X, Clock, DollarSign, FileText, Calendar, User, Briefcase, Tag, CheckCi
 import { Button } from '@/components/ui/button'
 import type { TimeEntry } from '../types'
 import { isTimeEntryFacturado } from '../types'
+import { monedaBase } from '../lib/monedas'
 
 interface EventDetailsPanelProps {
   event: TimeEntry
@@ -25,7 +26,7 @@ export function EventDetailsPanel({ event, onClose, onEdit, onDelete }: EventDet
   const formatCurrency = (value: number) => {
     const formatted = new Intl.NumberFormat('es-MX', {
       style: 'currency',
-      currency: event.moneda || 'MXN',
+      currency: event.moneda || monedaBase(),
       minimumFractionDigits: 2,
     }).format(value)
     return event.moneda ? `${formatted} ${event.moneda}` : formatted

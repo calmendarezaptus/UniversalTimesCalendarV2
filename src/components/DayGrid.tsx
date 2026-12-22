@@ -3,6 +3,7 @@ import type { TimeEntry } from '../types'
 import { isTimeEntryFacturado } from '../types'
 import { FileCheck } from 'lucide-react'
 import { EventContextMenu, calculateContextMenuPosition, initialContextMenuState, type ContextMenuState } from './EventContextMenu'
+import { monedaBase } from '../lib/monedas'
 
 interface DayGridProps {
   events: TimeEntry[]
@@ -47,7 +48,7 @@ export function DayGrid({ events, currentDate, onEventClick, onEdit, onDelete }:
 
   const dayTotalsByCurrency = useMemo(() => {
     return dayEvents.reduce((acc, evt) => {
-      const currency = evt.moneda || 'MXN'
+      const currency = evt.moneda || monedaBase()
       if (!acc[currency]) acc[currency] = { horas: 0, importe: 0 }
       acc[currency].horas += (evt.horas || 0)
       acc[currency].importe += (evt.importe || 0)

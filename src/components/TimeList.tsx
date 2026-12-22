@@ -8,6 +8,7 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { Input } from '@/components/ui/input'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
 import { Button } from '@/components/ui/button'
+import { monedaBase } from '../lib/monedas'
 
 type SortDirection = 'asc' | 'desc'
 type SortConfig = { key: keyof TimeEntry | null, direction: SortDirection }
@@ -370,7 +371,7 @@ export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: Time
           {evt.horas.toFixed(2)}
         </td>
         <td className="px-4 py-3 whitespace-nowrap text-center text-slate-600 font-medium text-xs">
-          {evt.moneda || 'MXN'}
+          {evt.moneda || monedaBase()}
         </td>
         <td className="px-4 py-3 whitespace-nowrap text-right font-bold text-slate-700">
           {formatCurrency(evt.importe || 0, evt.moneda)}
@@ -390,7 +391,7 @@ export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: Time
 
   const totalsByCurrency = useMemo(() => {
     return processedEvents.reduce((acc, evt) => {
-      const currency = evt.moneda || 'MXN'
+      const currency = evt.moneda || monedaBase()
       if (!acc[currency]) acc[currency] = { horas: 0, importe: 0 }
       acc[currency].horas += (evt.horas || 0)
       acc[currency].importe += (evt.importe || 0)
@@ -431,7 +432,7 @@ export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: Time
             evt.proyecto_nombre,
             evt.descripcion,
             evt.horas,
-            evt.moneda || 'MXN',
+            evt.moneda || monedaBase(),
             evt.importe || 0,
             statusText
           ].map(escapeCSV)
@@ -448,7 +449,7 @@ export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: Time
           evt.proyecto_nombre,
           evt.descripcion,
           evt.horas,
-          evt.moneda || 'MXN',
+          evt.moneda || monedaBase(),
           evt.importe || 0,
           statusText
         ].map(escapeCSV)
@@ -511,7 +512,7 @@ export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: Time
             evt.proyecto_nombre,
             evt.descripcion,
             evt.horas.toFixed(2),
-            evt.moneda || 'MXN',
+            evt.moneda || monedaBase(),
             formatCurrency(evt.importe || 0, evt.moneda),
             isTimeEntryFacturado(evt) ? 'Facturado' : 'No Facturado'
           ])
@@ -526,7 +527,7 @@ export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: Time
           evt.proyecto_nombre,
           evt.descripcion,
           evt.horas.toFixed(2),
-          evt.moneda || 'MXN',
+          evt.moneda || monedaBase(),
           formatCurrency(evt.importe || 0, evt.moneda),
           isTimeEntryFacturado(evt) ? 'Facturado' : 'No Facturado'
         ])
