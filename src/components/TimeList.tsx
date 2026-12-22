@@ -17,11 +17,12 @@ interface TimeListProps {
   events: TimeEntry[]
   orgId?: string | null
   onEventClick?: (event: TimeEntry) => void
+  onVisibles?: (rows: TimeEntry[]) => void // lo que se ve con los filtros del listado (para los totales)
   onEdit?: (event: TimeEntry) => void
   onDelete?: (event: TimeEntry) => void
 }
 
-export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: TimeListProps) {
+export function TimeList({ events, orgId, onEventClick, onVisibles, onEdit, onDelete }: TimeListProps) {
   const getStorageKey = (suffix: string) => orgId ? `aptus_timelist_${suffix}_${orgId}` : `aptus_timelist_${suffix}`
 
   const [sortConfig, setSortConfig] = useState<SortConfig>(() => {
@@ -253,6 +254,7 @@ export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: Time
 
     return { processedEvents: result, groupedEvents: grouped }
   }, [events, sortConfig, dateRange, abogadoFilters, descFilter, statusFilter, groupBy])
+  useEffect(() => { onVisibles?.(processedEvents) }, [processedEvents]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const renderSortIcon = (key: keyof TimeEntry) => {
     if (sortConfig.key !== key) return null
@@ -345,6 +347,7 @@ export function TimeList({ events, orgId, onEventClick, onEdit, onDelete }: Time
         </td>
         <td className={`px-4 py-3 whitespace-nowrap text-slate-600 font-medium ${isSubRow ? 'pl-6 border-l-[3px] border-l-brand-200' : ''}`}>
           {evt.fecha}
+          <div className="text-[10px] font-semibold text-slate-400" data-folio>#{evt.id}</div>
         </td>
         <td className="px-4 py-3 whitespace-nowrap text-slate-800 font-medium">
           <div className="flex items-center gap-2">

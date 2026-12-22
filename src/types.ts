@@ -24,6 +24,8 @@ export interface TimeEntry {
   status: string;
   cliente_zoho_id: string;
   importe: number;
+  facturable?: number;          // 0 = no facturable
+  cobrado?: number | null;      // lo cobrado de su factura, si el servidor lo manda (lib/totales.ts)
 }
 
 // Mismo candado que la API (409): facturado o dentro de una Prebill.

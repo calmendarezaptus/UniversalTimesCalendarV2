@@ -1,3 +1,4 @@
+import { folio } from '../lib/totales'
 import { useEffect, useState } from 'react'
 import { X, Clock, DollarSign, FileText, Calendar, User, Briefcase, Tag, CheckCircle2, Activity, MoreVertical, Edit2, Copy, Trash2, FileCheck } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -100,6 +101,7 @@ export function EventDetailsPanel({ event, onClose, onEdit, onDelete }: EventDet
         <div className="px-6 pb-6 flex flex-col gap-6">
           {/* Title Section */}
           <div>
+            <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400" data-folio>Folio {folio(event.id)}</p>
             <h3 className="text-xl font-bold text-slate-800 mb-1">{event.cliente_nombre || 'Sin cliente'}</h3>
             <p className="text-sm text-slate-500">{event.proyecto_nombre || 'Sin proyecto'}</p>
           </div>

@@ -15,7 +15,10 @@ import type { Abogado } from './hooks/useAbogados'
 import { useAbogados } from './hooks/useAbogados'
 import { deleteTiempo, entryUrl, fetchTiempos } from './lib/api'
 
-import { useMonedas } from '@/lib/monedas'
+import { ordenMonedas, useMonedas } from '@/lib/monedas'
+import { BarraTotales } from './components/BarraTotales'
+import { calcularTotales, cobradoDe, coincideFolio, enPeriodo, hayCobrado } from './lib/totales'
+import { isTimeEntryFacturado } from './types'
 type ViewType = 'month' | 'week' | 'day'
 type DisplayMode = 'list' | 'calendar'
 
@@ -24,7 +27,11 @@ function App() {
     return new URLSearchParams(window.location.search).get('organization_id')
   })
   // Moneda base del despacho: colores y valores por omisión (DOP en Ríos Legal; MXN si no llega).
-  useMonedas(orgId)
+  const monedasDespacho = useMonedas(orgId)
+  // Filtro por folio (id del registro): búsqueda exacta, aplica al listado y al calendario.
+  const [folio, setFolio] = useState('')
+  // Lo que el listado deja ver con sus propios filtros (para los totales).
+  const [visiblesLista, setVisiblesLista] = useState<TimeEntry[] | null>(null)
   const [events, setEvents] = useState<TimeEntry[]>([])
   const [selectedEvent, setSelectedEvent] = useState<TimeEntry | null>(null)
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -92,6 +99,7 @@ function App() {
 
   const globalFilteredEvents = useMemo(() => {
     let filtered = events
+    if (folio.trim()) filtered = filtered.filter(e => coincideFolio(folio, e.id))
     if (selectedClients.length > 0) {
       const clientIds = new Set(selectedClients.map(c => c.cliente_id || c.id))
       filtered = filtered.filter(evt => clientIds.has(evt.cliente_id))
@@ -148,7 +156,7 @@ function App() {
     }
 
     return filtered
-  }, [events, selectedClients, selectedProjects, selectedLawyers, abogados])
+  }, [events, selectedClients, selectedProjects, selectedLawyers, abogados, folio])
 
   // Calendar state
   const [currentDate, setCurrentDate] = useState<Date>(() => {
@@ -303,6 +311,11 @@ function App() {
     }
   }
 
+  // Totales de lo que se ve: en el listado, lo que dejan sus filtros; en el calendario, el periodo de la vista.
+  const filasTotales = displayMode === 'list' ? (visiblesLista ?? globalFilteredEvents) : globalFilteredEvents.filter(e => enPeriodo(e.fecha, currentDate, view))
+  const totales = calcularTotales(filasTotales.map(e => ({ moneda: e.moneda || monedasDespacho.base, importe: e.importe || 0, horas: e.horas, facturable: Number(e.facturable ?? 1) === 1 && e.status !== 'no_facturable', facturado: isTimeEntryFacturado(e), cobrado: cobradoDe(e as unknown as Record<string, unknown>) })), { conCobrado: hayCobrado(events as unknown as Record<string, unknown>[]), orden: ordenMonedas(monedasDespacho) })
+  const alcance = displayMode === 'list' ? 'del listado' : view === 'month' ? `de ${currentDate.toLocaleDateString('es-MX', { month: 'long', year: 'numeric' })}` : view === 'week' ? 'de la semana' : 'del día'
+
   return (
     <div className="h-screen w-full flex items-center justify-center bg-slate-200/60 p-2 sm:p-4 font-sans overflow-hidden">
       <div className="w-full h-full max-w-[1900px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col relative border border-slate-200/60">
@@ -327,6 +340,8 @@ function App() {
         />
 
         {/* Changed from overflow-hidden to overflow-auto to allow global scroll if content exceeds */}
+        <BarraTotales totales={totales} conHoras={true} folio={folio} onFolio={setFolio} ejemploFolio="123" alcance={alcance} />
+
         <div className="flex-1 flex overflow-auto bg-slate-50 relative custom-scrollbar">
           {isLoading && (
             <div className="absolute inset-0 z-10 flex items-center justify-center bg-white/50 backdrop-blur-sm">
@@ -336,6 +351,7 @@ function App() {
 
           {displayMode === 'list' ? (
             <TimeList
+              onVisibles={setVisiblesLista}
               events={globalFilteredEvents}
               orgId={orgId}
               onEventClick={(evt) => setSelectedEvent(evt)}
